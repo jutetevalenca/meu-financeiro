@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b4d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Financeiro">
+<title>Meu Financeiro — Painel</title>
+<style>
+:root{
+  --navy:#172b4d;
+  --navy2:#243e67;
+  --ink:#263449;
+  --muted:#738096;
+  --bg:#f3f6fb;
+  --card:#ffffff;
+  --line:#e5eaf2;
+  --teal:#2b9c91;
+  --blue:#547fc4;
+  --purple:#8872c7;
+  --orange:#e5a24b;
+  --red:#d96d75;
+  --shadow:0 8px 24px rgba(25,45,78,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,ui-sans-serif,system-ui,"Segoe UI",sans-serif;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+.app{min-height:100vh}
+
+/* Cabeçalho Superior */
+.top{
+  background:linear-gradient(120deg,var(--navy),#31527d);
+  color:#fff;
+  padding:calc(18px + env(safe-area-inset-top)) max(18px,calc((100vw - 1400px)/2)) 20px;
+  box-shadow:0 5px 20px rgba(23,43,77,.15);
+}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:15px;max-width:1400px;margin:auto}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px;text-shadow:0 2px 6px rgba(0,0,0,.18)}
+.brand small{display:block;font-size:11px;font-weight:500;opacity:.78;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* Selo de Sincronização em Tempo Real */
+.sync-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);
+  padding:7px 12px;border-radius:99px;font-size:11px;font-weight:600;color:#fff;
+}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#e5a24b;display:inline-block}
+.sync-dot.online{background:#38d39f;box-shadow:0 0 8px #38d39f}
+
+/* Botões Sombreados */
+.btn{
+  padding:10px 14px;border-radius:11px;background:#fff;color:var(--navy);
+  font-weight:700;box-shadow:0 3px 10px rgba(11,29,56,.14);
+  transition:transform .12s ease,box-shadow .12s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--teal);color:#fff;box-shadow:0 4px 12px rgba(43,156,145,.28)}
+.btn.ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+.btn.soft{background:#edf3fa;color:var(--navy);box-shadow:none}
+.btn.danger{background:#fff0f1;color:#b84e58;box-shadow:none}
+
+/* Layout Principal e Barra Lateral */
+.layout{
+  max-width:1400px;margin:22px auto;padding:0 18px 50px;
+  display:grid;grid-template-columns:225px minmax(0,1fr);gap:20px;
+}
+.side{
+  align-self:start;position:sticky;top:15px;
+  background:var(--card);padding:12px;border-radius:var(--radius);box-shadow:var(--shadow);
+}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{
+  text-align:left;padding:12px;border-radius:11px;background:transparent;
+  color:#627087;font-weight:650;display:flex;align-items:center;justify-content:space-between;
+}
+.nav button .nav-lbl{display:flex;align-items:center}
+.nav button.active,.nav button:hover{background:#edf3fa;color:var(--navy)}
+.nav span.ico{display:inline-block;width:25px}
+.badge-warn{
+  background:#e5a24b;color:#fff;font-size:10px;font-weight:800;
+  padding:2px 7px;border-radius:99px;margin-left:6px;
+}
+.privacy{
+  margin:14px 7px 5px;padding:12px;background:#f0f7f6;
+  border-radius:12px;color:#47736f;font-size:11px;line-height:1.4;
+}
+.content{min-width:0}
+
+/* Cabeçalho das Páginas e Seletor de Mês Compatível com Safari */
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 17px;flex-wrap:wrap}
+.pagehead h1{font-size:24px;margin:0;color:var(--navy);text-shadow:0 1px 2px rgba(23,43,77,.08)}
+.pagehead p{margin:4px 0 0;color:var(--muted)}
+.month-control{
+  display:flex;gap:6px;align-items:center;background:#fff;
+  border:1px solid var(--line);border-radius:12px;padding:5px 8px;
+  box-shadow:0 2px 8px rgba(25,45,78,.04);
+}
+.month-control select{
+  border:0;background:transparent;color:var(--navy);font-weight:700;
+  outline:none;padding:4px 2px;cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.month-control button{padding:6px 11px;border-radius:8px;font-size:16px;line-height:1}
+
+/* Grids e Cards */
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px}
+.card{
+  background:var(--card);border:1px solid #edf0f5;border-radius:var(--radius);
+  padding:18px;box-shadow:var(--shadow);min-width:0;
+}
+.statlabel{color:var(--muted);font-size:12px;font-weight:650}
+.statvalue{font-size:24px;font-weight:800;margin:7px 0 3px;color:var(--navy);overflow-wrap:anywhere}
+.statnote{font-size:11px;color:var(--muted)}
+.two{grid-template-columns:1.15fr .85fr}
+.three{grid-template-columns:repeat(3,1fr)}
+.card h3{font-size:15px;margin:0 0 14px;color:var(--navy);text-shadow:0 1px 1px rgba(23,43,77,.05)}
+
+/* Gráficos */
+.chart{width:100%;height:230px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+
+/* Tabelas e Tags */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:12px}
+th{background:#f7f9fc;color:#718096;font-weight:700;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+.amount{font-weight:750;white-space:nowrap}
+.positive{color:#218b79}
+.negative{color:#c75d68}
+.tag{display:inline-block;padding:4px 9px;background:#eef3f9;border-radius:20px;color:#52647d;font-size:11px;font-weight:600}
+.tag.warn{background:#fff5e7;color:#a96c1d;border:1px solid #f5d8a8}
+.tag.ok{background:#eaf7f3;color:#268474}
+
+/* Formulários (16px no mobile previne zoom automático do Safari iOS) */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.field label{font-size:12px;color:#65738a;font-weight:700}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border:1px solid #dfe6ef;border-radius:10px;
+  background:#fff;color:var(--ink);outline:none;font-size:14px;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#7da2d4;box-shadow:0 0 0 3px rgba(125,162,212,.18)}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.formgrid .full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.notice{padding:13px 15px;background:#f0f5fb;border-radius:12px;color:#566a84;font-size:12px;margin:12px 0;line-height:1.45}
+.notice.warn{background:#fff7eb;color:#8b642e}
+.hidden{display:none!important}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.toolbar input,.toolbar select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px}
+.empty{text-align:center;padding:28px 16px;color:var(--muted)}
+.barrow{display:grid;grid-template-columns:125px 1fr 90px;gap:10px;align-items:center;margin:11px 0;font-size:12px}
+.barbg{height:9px;border-radius:20px;background:#edf1f6;overflow:hidden}
+.barfill{height:100%;border-radius:20px;background:var(--teal);transition:width .3s ease}
+.small{font-size:11px}
+.footer{text-align:center;color:#98a3b3;font-size:11px;padding:20px}
+
+/* Modais e Toast (Substitui alert/confirm bloqueados em webviews/iframes) */
+.modalback{
+  position:fixed;inset:0;background:rgba(18,34,59,.45);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:15px;z-index:50;
+}
+.modalback.show{display:flex}
+.modal{width:min(560px,100%);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:20px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modalhead h2{margin:0;font-size:18px;color:var(--navy)}
+.close{background:#eef2f7;border-radius:9px;padding:7px 11px;font-weight:700;color:var(--navy)}
+.pill{background:#edf3fa;color:#536982;padding:5px 10px;border-radius:30px;font-size:11px;display:inline-flex;align-items:center;gap:6px;margin:3px}
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  background:var(--navy);color:#fff;padding:12px 18px;border-radius:14px;
+  font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(23,43,77,.3);
+  z-index:100;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  max-width:92vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+/* Responsividade Tablet & Celular / Safari */
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;margin-top:14px}
+  .side{position:sticky;top:0;z-index:20;padding:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px}
+  .nav{flex-direction:row;min-width:max-content;gap:6px}
+  .nav button{padding:9px 12px;font-size:13px;white-space:nowrap}
+  .privacy{display:none}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .top{padding:calc(14px + env(safe-area-inset-top)) 14px 16px}
+  .toprow{align-items:flex-start;flex-direction:column;gap:10px}
+  .top-actions{width:100%;justify-content:space-between}
+  .top-actions .btn{flex:1}
+  .layout{padding:0 12px 40px;gap:12px}
+  .pagehead h1{font-size:21px}
+  .card{padding:15px;border-radius:16px}
+  .stats{gap:10px}
+  .statvalue{font-size:20px}
+  .three{grid-template-columns:1fr}
+  .formgrid{grid-template-columns:1fr}
+  .formgrid .full{grid-column:auto}
+  .barrow{grid-template-columns:100px 1fr 78px}
+  .chart{height:205px}
+  .field input,.field select,.field textarea,.toolbar input,.toolbar select{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Cabeçalho -->
+  <header class="top">
+    <div class="toprow">
+      <div class="brand">
+        ◈ Meu Financeiro
+        <small>CONTROLE • PLANEJAMENTO • CLAREZA</small>
+      </div>
+      <div class="top-actions">
+        <div class="sync-pill" id="syncBadge" title="Sincronização automática entre celular e computador">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncText">Conectando...</span>
+        </div>
+        <button class="btn ghost" id="quickAdd">＋ Lançamento</button>
+        <button class="btn ghost" id="backupTop">⇩ Backup</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Navegação Lateral (Desktop) / Barra Horizontal (Safari Mobile) -->
+    <aside class="side">
+      <nav class="nav" id="nav">
+        <button class="active" data-page="dashboard"><span class="nav-lbl"><span class="ico">▦</span>Visão geral</span></button>
+        <button data-page="transactions"><span class="nav-lbl"><span class="ico">⇄</span>Lançamentos</span><span class="badge-warn hidden" id="unidBadge">0</span></button>
+        <button data-page="import"><span class="nav-lbl"><span class="ico">⇧</span>Importar arquivos</span></button>
+        <button data-page="forecast"><span class="nav-lbl"><span class="ico">◷</span>Projeções</span></button>
+        <button data-page="income"><span class="nav-lbl"><span class="ico">＋</span>Receitas</span></button>
+        <button data-page="investments"><span class="nav-lbl"><span class="ico">◇</span>Investimentos</span></button>
+        <button data-page="settings"><span class="nav-lbl"><span class="ico">⚙</span>Configurações</span></button>
+      </nav>
+      <div class="privacy">
+        ☁️ <b>Sincronizado em tempo real.</b><br>
+        O que você lançar no Safari aparece automaticamente no computador pelo mesmo link. Seus arquivos bancários não são armazenados.
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- ==================== 1. VISÃO GERAL ==================== -->
+      <section id="page-dashboard">
+        <div class="pagehead">
+          <div>
+            <h1>Visão geral</h1>
+            <p>Um retrato simples da sua vida financeira.</p>
+          </div>
+          <!-- Seletor de Mês/Ano otimizado para Safari iOS e Desktop -->
+          <div class="month-control">
+            <button class="soft btn" id="prevMonth" aria-label="Mês anterior">‹</button>
+            <select id="selMonth" aria-label="Mês">
+              <option value="01">Janeiro</option>
+              <option value="02">Fevereiro</option>
+              <option value="03">Março</option>
+              <option value="04">Abril</option>
+              <option value="05">Maio</option>
+              <option value="06">Junho</option>
+              <option value="07">Julho</option>
+              <option value="08">Agosto</option>
+              <option value="09">Setembro</option>
+              <option value="10">Outubro</option>
+              <option value="11">Novembro</option>
+              <option value="12">Dezembro</option>
+            </select>
+            <select id="selYear" aria-label="Ano">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026">2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <button class="soft btn" id="nextMonth" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+
+        <!-- Alerta de Não Identificados -->
+        <div id="unidAlert" class="notice warn hidden" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <span>⚠️ Você tem <b id="unidAlertCount">0</b> gasto(s) marcado(s) como <b>Não identificado</b>. Categorize para o painel aprender a razão social.</span>
+          <button class="btn soft" id="goUnidentified">Categorizar agora</button>
+        </div>
+
+        <div class="grid stats">
+          <div class="card">
+            <div class="statlabel">Receita líquida</div>
+            <div class="statvalue" id="kIncome">R$ 0,00</div>
+            <div class="statnote">Entradas líquidas do mês</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Despesas</div>
+            <div class="statvalue" id="kExpense">R$ 0,00</div>
+            <div class="statnote">Saídas registradas no mês</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Saldo do mês</div>
+            <div class="statvalue" id="kBalance">R$ 0,00</div>
+            <div class="statnote">Receitas menos despesas</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Receita bruta</div>
+            <div class="statvalue" id="kGross">R$ 0,00</div>
+            <div class="statnote" id="kDiscountNote">Antes dos descontos</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>Despesas por categoria</h3>
+            <canvas class="chart" id="categoryChart"></canvas>
+            <div class="legend" id="categoryLegend"></div>
+          </div>
+          <div class="card">
+            <h3>Entradas x saídas — últimos 6 meses</h3>
+            <canvas class="chart" id="trendChart"></canvas>
+            <div class="legend">
+              <span><i style="background:#2b9c91"></i>Entradas</span>
+              <span><i style="background:#e5a24b"></i>Saídas</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:14px">
+          <div class="card">
+            <h3>Gastos que se repetem (reincidência)</h3>
+            <div id="recurrence"></div>
+          </div>
+          <div class="card">
+            <h3>Últimos lançamentos</h3>
+            <div id="recent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. LANÇAMENTOS ==================== -->
+      <section id="page-transactions" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Lançamentos</h1>
+            <p>Consulte, edite e categorize cada movimentação.</p>
+          </div>
+          <button class="btn primary" id="addTransaction">＋ Novo lançamento</button>
+        </div>
+        <div class="toolbar">
+          <input id="txSearch" placeholder="Buscar descrição ou razão social">
+          <select id="txType">
+            <option value="">Todos os tipos</option>
+            <option value="expense">Despesas</option>
+            <option value="income">Receitas</option>
+          </select>
+          <select id="txCategory">
+            <option value="">Todas as categorias</option>
+          </select>
+          <select id="txMonth">
+            <option value="">Todos os meses</option>
+          </select>
+        </div>
+        <div class="card">
+          <div class="tablewrap" id="txTable"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. IMPORTAR ARQUIVOS ==================== -->
+      <section id="page-import" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Importar arquivos</h1>
+            <p>Leitura local na memória: seus arquivos bancários não ficam armazenados.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3>📄 Enviar extrato, fatura ou holerite</h3>
+            <div class="field">
+              <label>Selecione arquivo CSV, OFX/QFX ou TXT</label>
+              <input type="file" id="fileInput" accept=".csv,.ofx,.qfx,.txt,text/csv,text/plain">
+            </div>
+            <div class="notice">
+              <b>Privacidade garantida:</b> O arquivo é lido apenas na memória do Safari/computador para extrair data, razão social e valor. O documento original nunca é salvo.<br><br>
+              • <b>CSV / TXT:</b> Mapeie as colunas de data, descrição e valor.<br>
+              • <b>OFX / QFX:</b> Leitura automática imediata.
+            </div>
+            <div id="importArea"></div>
+          </div>
+          <div class="card">
+            <h3>Categorização inteligente & aprendizado</h3>
+            <p class="muted">O painel identifica gastos pela razão social. O que não reconhecer fica marcado como <b>Não identificado</b>. Sempre que você altera uma categoria em Lançamentos, o painel aprende a palavra-chave para as próximas importações.</p>
+            <div id="rulesPreview"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. PROJEÇÕES ==================== -->
+      <section id="page-forecast" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Projeções</h1>
+            <p>Parcelas futuras da fatura e compromissos dos próximos meses.</p>
+          </div>
+          <button class="btn primary" id="addInstallment">＋ Cadastrar parcela</button>
+        </div>
+        <div class="grid stats">
+          <div class="card">
+            <div class="statlabel">Parcelas no próximo mês</div>
+            <div class="statvalue" id="nextInstallments">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Compromissos futuros</div>
+            <div class="statvalue" id="futureTotal">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Parcelamentos ativos</div>
+            <div class="statvalue" id="activePlans">0</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Previsão de saldo próximo mês</div>
+            <div class="statvalue" id="nextBalance">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Compromissos parcelados nos próximos 12 meses</h3>
+          <div id="forecastBars"></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Parcelamentos cadastrados</h3>
+          <div class="tablewrap" id="installmentTable"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. RECEITAS ==================== -->
+      <section id="page-income" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Receitas & Holerite</h1>
+            <p>Salário bruto, descontos, líquido, 13º, bônus, Pix e dinheiro vivo.</p>
+          </div>
+          <button class="btn primary" id="addIncome">＋ Registrar receita</button>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3>Resumo de remuneração do mês</h3>
+            <div id="incomeSummary" class="empty">Nenhuma receita registrada neste mês.</div>
+          </div>
+          <div class="card">
+            <h3>Entradas por origem / tipo</h3>
+            <div id="incomeTypes"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3>Histórico de receitas</h3>
+          <div class="tablewrap" id="incomeTable"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. INVESTIMENTOS ==================== -->
+      <section id="page-investments" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Investimentos</h1>
+            <p>Acompanhe patrimônio acumulado e aportes realizados.</p>
+          </div>
+          <button class="btn primary" id="addInvestment">＋ Registrar investimento</button>
+        </div>
+        <div class="grid stats">
+          <div class="card">
+            <div class="statlabel">Total informado</div>
+            <div class="statvalue" id="investmentTotal">R$ 0,00</div>
+          </div>
+          <div class="card">
+            <div class="statlabel">Investimentos cadastrados</div>
+            <div class="statvalue" id="investmentCount">0</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Carteira informada</h3>
+          <div class="tablewrap" id="investmentTable"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. CONFIGURAÇÕES ==================== -->
+      <section id="page-settings" class="hidden">
+        <div class="pagehead">
+          <div>
+            <h1>Configurações & Sincronização</h1>
+            <p>Gerencie o acesso compartilhado, backup para OneDrive e categorias.</p>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3>☁️ Sincronização Casal / Multi-aparelho</h3>
+            <p class="muted">Os dados sincronizam automaticamente na nuvem. Para garantir que o seu Safari e o computador do seu marido vejam exatamente a mesma base, ambos devem usar o mesmo <b>Código da Conta Compartilhada</b> abaixo:</p>
+            <div class="field">
+              <label>Código da Conta Compartilhada (Espaço da Família)</label>
+              <div class="actions">
+                <input id="workspaceCodeInput" style="flex:1;font-weight:700" placeholder="Ex: familia-silva-2026">
+                <button class="btn primary" id="saveWorkspaceBtn">Conectar Código</button>
+              </div>
+            </div>
+            <div class="notice">
+              💡 <b>Como usar no Safari do iPhone:</b> Toque no botão de compartilhar do Safari (quadrado com seta para cima) e escolha <b>"Adicionar à Tela de Início"</b> para abrir como aplicativo.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>⇩ Backup para OneDrive (JSON)</h3>
+            <p class="muted">Exporte um arquivo compacto <code>.json</code> (apenas os dados lançados, sem extratos pesados) e salve na sua pasta do <b>OneDrive</b> como cópia de segurança.</p>
+            <div class="actions">
+              <button class="btn primary" id="backupBtn">⇩ Exportar backup (.json)</button>
+              <label class="btn soft" for="restoreFile" style="cursor:pointer">⇧ Restaurar backup</label>
+              <input class="hidden" type="file" id="restoreFile" accept=".json,application/json">
+            </div>
+            <p class="small muted" id="backupStatus" style="margin-top:10px"></p>
+          </div>
+        </div>
+
+        <div class="grid two" style="margin-top:14px">
+          <div class="card">
+            <h3>Categorias personalizadas</h3>
+            <div class="field">
+              <label>Nova categoria</label>
+              <div class="actions">
+                <input id="newCategory" style="flex:1" placeholder="Ex.: Pet, Viagem, Reformas">
+                <button class="btn soft" id="addCategory">Adicionar</button>
+              </div>
+            </div>
+            <div id="categoryList" style="margin-top:12px"></div>
+          </div>
+
+          <div class="card">
+            <h3>Regras aprendidas (Razão Social → Categoria)</h3>
+            <p class="muted small">Palavras memorizadas automaticamente quando você categoriza um item "Não identificado".</p>
+            <div id="learnedRulesList" style="margin-top:10px"></div>
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+              <button class="btn danger" id="clearData">Apagar todos os dados deste painel</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="footer">Meu Financeiro • sincronização automática & backup local • compatível com Safari iOS e Desktop</div>
+</div>
+
+<!-- Modal Universal -->
+<div class="modalback" id="modal">
+  <div class="modal">
+    <div class="modalhead">
+      <h2 id="modalTitle">Novo lançamento</h2>
+      <button class="close" id="modalClose">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Notificação Flutuante (Toast) -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+// =========================================================================
+// 1. CONFIGURAÇÃO E ESTADO GLOBAL
+// =========================================================================
+const DB_NAME = 'meuFinanceiroDB_v2';
+const DB_VERSION = 1;
+const DEFAULT_CATEGORIES = [
+  'Moradia', 'Alimentação', 'Mercado', 'Transporte', 'Saúde',
+  'Educação', 'Lazer', 'Compras', 'Assinaturas', 'Contas',
+  'Pets', 'Viagem', 'Impostos e taxas', 'Salário / Renda',
+  'Transferência', 'Não identificado'
+];
+
+let db = null;
+let fsDb = null;
+let fsAuth = null;
+let fsUser = null;
+let unsubCloud = null;
+let isApplyingRemote = false;
+
+let data = {
+  transactions: [],
+  installments: [],
+  investments: [],
+  categories: [...DEFAULT_CATEGORIES],
+  rules: [], // [{ keyword: 'padaria estrela', category: 'Alimentação' }]
+  updatedAt: 0
+};
+
+let selectedMonth = new Date().toISOString().slice(0, 7);
+let pendingCSV = null;
+
+// Código da conta compartilhada (salvo na URL hash #sala=... ou localStorage para funcionar entre aparelhos)
+function getWorkspaceId() {
+  const hashMatch = window.location.hash.match(/sala=([a-zA-Z0-9_-]+)/);
+  if (hashMatch && hashMatch[1]) {
+    try { localStorage.setItem('mf_workspace', hashMatch[1]); } catch (e) {}
+    return hashMatch[1];
+  }
+  let saved = '';
+  try { saved = localStorage.getItem('mf_workspace') || ''; } catch (e) {}
+  if (!saved) {
+    saved = 'casal-financeiro-principal';
+    try { localStorage.setItem('mf_workspace', saved); } catch (e) {}
+  }
+  return saved;
+}
+let workspaceId = getWorkspaceId();
+
+// =========================================================================
+// 2. UTILITÁRIOS E UI SAFARI-FRIENDLY
+// =========================================================================
+const $ = id => document.getElementById(id);
+const money = n => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function showToast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function monthOf(d) {
+  return (d || '').slice(0, 7);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const p = d.split('-');
+  return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+}
+
+function monthAdd(m, n) {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(y, mo - 1 + n, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function syncMonthSelectors() {
+  const [y, m] = selectedMonth.split('-');
+  if ($('selYear')) $('selYear').value = y;
+  if ($('selMonth')) $('selMonth').value = m;
+}
+
+// =========================================================================
+// 3. ARMAZENAMENTO LOCAL (INDEXEDDB COM FALLBACK LOCALSTORAGE)
+// =========================================================================
+function openDB() {
+  return new Promise((resolve) => {
+    if (!window.indexedDB) { resolve(null); return; }
+    try {
+      const r = indexedDB.open(DB_NAME, DB_VERSION);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('state')) {
+          d.createObjectStore('state', { keyPath: 'id' });
+        }
+      };
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = () => resolve(null);
+    } catch (e) {
+      resolve(null);
+    }
+  });
+}
+
+async function saveLocalState() {
+  const payload = { id: 'main_' + workspaceId, ...data };
+  try {
+    localStorage.setItem('mf_state_' + workspaceId, JSON.stringify(payload));
+  } catch (e) {}
+
+  if (!db) return;
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction('state', 'readwrite');
+      tx.objectStore('state').put(payload);
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+async function loadLocalState() {
+  let found = null;
+  if (db) {
+    found = await new Promise((resolve) => {
+      try {
+        const tx = db.transaction('state', 'readonly');
+        const req = tx.objectStore('state').get('main_' + workspaceId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+  if (!found) {
+    try {
+      const raw = localStorage.getItem('mf_state_' + workspaceId);
+      if (raw) found = JSON.parse(raw);
+    } catch (e) {}
+  }
+  if (found) {
+    data.transactions = found.transactions || [];
+    data.installments = found.installments || [];
+    data.investments = found.investments || [];
+    data.categories = (found.categories && found.categories.length) ? found.categories : [...DEFAULT_CATEGORIES];
+    data.rules = found.rules || [];
+    data.updatedAt = found.updatedAt || 0;
+  }
+}
+
+// =========================================================================
+// 4. SINCRONIZAÇÃO EM TEMPO REAL NA NUVEM (ZERO-CONFIG FIREBASE)
+// =========================================================================
+function setSyncStatus(online, label) {
+  const dot = $('syncDot');
+  const txt = $('syncText');
+  if (dot) dot.className = 'sync-dot' + (online ? ' online' : '');
+  if (txt) txt.textContent = label;
+}
+
+async function initCloudSync() {
+  try {
+    if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+      setSyncStatus(false, 'Modo Local (Offline)');
+      return;
+    }
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-financeiro-app';
+    const app = initializeApp(firebaseConfig);
+    fsAuth = getAuth(app);
+    fsDb = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(fsAuth, __initial_auth_token);
+    } else {
+      await signInAnonymously(fsAuth);
+    }
+
+    onAuthStateChanged(fsAuth, (user) => {
+      fsUser = user;
+      if (user) {
+        subscribeWorkspace(appId, workspaceId);
+      }
+    });
+  } catch (err) {
+    console.warn('Sincronização em nuvem indisponível, operando localmente:', err);
+    setSyncStatus(false, 'Salvo neste aparelho');
+  }
+}
+
+function subscribeWorkspace(appId, room) {
+  if (!fsDb || !fsUser) return;
+  if (unsubCloud) unsubCloud();
+
+  setSyncStatus(false, 'Sincronizando...');
+  // Caminho público compartilhado pelo código da família para sincronizar Safari + PC sem login complexo
+  const docRef = doc(fsDb, 'artifacts', appId, 'public', 'data', 'workspaces_' + room);
+
+  unsubCloud = onSnapshot(docRef, async (snap) => {
+    setSyncStatus(true, 'Sincronizado');
+    if (snap.exists()) {
+      const remote = snap.data();
+      if ((remote.updatedAt || 0) > (data.updatedAt || 0)) {
+        isApplyingRemote = true;
+        data.transactions = remote.transactions || [];
+        data.installments = remote.installments || [];
+        data.investments = remote.investments || [];
+        data.categories = (remote.categories && remote.categories.length) ? remote.categories : [...DEFAULT_CATEGORIES];
+        data.rules = remote.rules || [];
+        data.updatedAt = remote.updatedAt || Date.now();
+        await saveLocalState();
+        renderAll();
+        isApplyingRemote = false;
+      }
+    } else if (data.transactions.length > 0 || data.installments.length > 0 || data.investments.length > 0) {
+      await pushToCloud();
+    }
+  }, (err) => {
+    console.warn('Erro no listener Firestore:', err);
+    setSyncStatus(false, 'Modo Local');
+  });
+}
+
+async function pushToCloud() {
+  if (isApplyingRemote) return;
+  data.updatedAt = Date.now();
+  await saveLocalState();
+
+  if (!fsDb || !fsUser) return;
+  try {
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-financeiro-app';
+    const docRef = doc(fsDb, 'artifacts', appId, 'public', 'data', 'workspaces_' + workspaceId);
+    await setDoc(docRef, {
+      transactions: data.transactions,
+      installments: data.installments,
+      investments: data.investments,
+      categories: data.categories,
+      rules: data.rules,
+      updatedAt: data.updatedAt
+    });
+    setSyncStatus(true, 'Sincronizado');
+  } catch (e) {
+    console.warn('Falha ao enviar para nuvem:', e);
+    setSyncStatus(false, 'Salvo localmente');
+  }
+}
+
+// =========================================================================
+// 5. MOTOR DE CATEGORIZAÇÃO INTELIGENTE & APRENDIZADO
+// =========================================================================
+function categoryFor(desc) {
+  const s = (desc || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // 1. Verifica regras aprendidas pelo usuário primeiro
+  for (const r of data.rules) {
+    const kw = (r.keyword || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (kw && s.includes(kw)) return r.category;
+  }
+
+  // 2. Regras embutidas por razão social
+  const builtin = [
+    [/uber|99app|99 pop|taxi|posto|combust|shell|ipiranga|estacionamento|pedagio|sem parar/, 'Transporte'],
+    [/ifood|restaurante|lanch|pizz|cafe|padaria|burger|mcdonald|starbucks|bar\b/, 'Alimentação'],
+    [/mercado|supermerc|hortifruti|assai|atacadao|carrefour|pao de acucar|extra\b/, 'Mercado'],
+    [/farm|drog|drogasil|raia|pacheco|hospital|clinica|laborat|odonto|unimed/, 'Saúde'],
+    [/netflix|spotify|disney|prime video|youtube|apple\.com|assinatura|globoplay/, 'Assinaturas'],
+    [/luz|energia|enel|light|agua|sabesp|cedae|gas|internet|claro|vivo|tim|oi\b/, 'Contas'],
+    [/petz|cobasi|pet shop|veterin/, 'Pets'],
+    [/magalu|amazon|shopee|mercado livre|renner|riachuelo|cea|zara|lojas/, 'Compras'],
+    [/cinema|teatro|show|parque|ingresso/, 'Lazer'],
+    [/aluguel|condominio|iptu/, 'Moradia'],
+    [/faculdade|escola|curso|udemy|alura|livro/, 'Educação'],
+    [/salario|pagamento|holerite|13o|decimo|bonus|plr|reembolso/, 'Salário / Renda']
+  ];
+  for (const [re, c] of builtin) {
+    if (re.test(s)) return c;
+  }
+  return 'Não identificado';
+}
+
+function learnRuleFromDescription(desc, chosenCategory) {
+  if (!chosenCategory || chosenCategory === 'Não identificado') return;
+  // Limpa códigos de parcela e prefixos comuns para extrair a razão social principal
+  const clean = (desc || '')
+    .replace(/\b\d{1,2}\s*\/\s*\d{1,2}\b/g, '')
+    .replace(/\b(pix enviado|pix recebido|compra cartao|pag\*|mp\*)\b/gi, '')
+    .trim();
+
+  if (clean.length < 3) return;
+  const keyLower = clean.toLowerCase();
+  const existing = data.rules.find(r => r.keyword.toLowerCase() === keyLower);
+  if (existing) {
+    existing.category = chosenCategory;
+  } else {
+    data.rules.push({ keyword: clean, category: chosenCategory });
+  }
+
+  // Atualiza outros itens "Não identificado" que contenham a mesma razão social
+  data.transactions.forEach(t => {
+    if (t.category === 'Não identificado' && t.description.toLowerCase().includes(keyLower)) {
+      t.category = chosenCategory;
+    }
+  });
+}
+
+function detectInstallmentInfo(desc) {
+  const m = (desc || '').match(/\b(\d{1,2})\s*\/\s*(\d{1,2})\b/);
+  if (m) {
+    const curr = parseInt(m[1], 10);
+    const total = parseInt(m[2], 10);
+    if (total > 1 && total <= 60 && curr >= 1 && curr <= total) {
+      return { current: curr, total };
+    }
+  }
+  return null;
+}
+
+function normTx(t) {
+  return {
+    ...t,
+    id: t.id || uid(),
+    date: t.date || new Date().toISOString().slice(0, 10),
+    description: t.description || 'Sem descrição',
+    amount: Number(t.amount) || 0,
+    type: t.type || ((Number(t.amount) < 0) ? 'expense' : 'expense'),
+    category: t.category || categoryFor(t.description),
+    account: t.account || '',
+    source: t.source || 'Manual',
+    gross: (t.gross == null || t.gross === '') ? null : Number(t.gross),
+    discount: (t.discount == null || t.discount === '') ? null : Number(t.discount)
+  };
+}
+
+function monthTx(m) {
+  return data.transactions.filter(t => monthOf(t.date) === m);
+}
+
+const sum = (a, fn) => a.reduce((v, x) => v + fn(x), 0);
+const expenses = ts => sum(ts.filter(t => t.type === 'expense'), t => Math.abs(t.amount));
+const incomes = ts => sum(ts.filter(t => t.type === 'income'), t => Math.abs(t.amount));
+
+// =========================================================================
+// 6. NAVEGAÇÃO E MODAIS
+// =========================================================================
+function setPage(p) {
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === p));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('hidden', s.id !== 'page-' + p));
+  if (p === 'dashboard') renderDashboard();
+  if (p === 'transactions') renderTransactions();
+  if (p === 'forecast') renderForecast();
+  if (p === 'income') renderIncome();
+  if (p === 'investments') renderInvestments();
+  if (p === 'settings') renderSettings();
+  if (p === 'import') renderRules();
+}
+document.querySelectorAll('.nav button').forEach(b => b.onclick = () => setPage(b.dataset.page));
+
+function showModal(title, html) {
+  $('modalTitle').textContent = title;
+  $('modalBody').innerHTML = html;
+  $('modal').classList.add('show');
+}
+function closeModal() {
+  $('modal').classList.remove('show');
+}
+$('modalClose').onclick = closeModal;
+$('modal').onclick = e => { if (e.target === $('modal')) closeModal(); };
+
+function confirmModal(title, message, onConfirm) {
+  showModal(title, `
+    <p class="muted" style="margin-top:0">${esc(message)}</p>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="btn soft" id="cfmCancel">Cancelar</button>
+      <button type="button" class="btn danger" id="cfmOk">Confirmar</button>
+    </div>
+  `);
+  $('cfmCancel').onclick = closeModal;
+  $('cfmOk').onclick = async () => {
+    closeModal();
+    await onConfirm();
+  };
+}
+
+function categoryOptions(sel = '') {
+  return data.categories.map(c => `<option value="${esc(c)}" ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+}
+
+// =========================================================================
+// 7. FORMULÁRIO DE LANÇAMENTO (DESPESA / RECEITA / PIX / DINHEIRO VIVO)
+// =========================================================================
+function transactionForm(t = {}) {
+  const isInc = t.type === 'income';
+  showModal(t.id ? 'Editar lançamento' : 'Novo lançamento', `
+    <form id="txForm">
+      <div class="formgrid">
+        <div class="field">
+          <label>Tipo</label>
+          <select name="type" id="fType">
+            <option value="expense" ${!isInc ? 'selected' : ''}>Despesa / Saída (-)</option>
+            <option value="income" ${isInc ? 'selected' : ''}>Receita / Entrada (+)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Data</label>
+          <input required type="date" name="date" value="${esc(t.date || new Date().toISOString().slice(0, 10))}">
+        </div>
+        <div class="field full">
+          <label>Descrição / Razão Social / Pessoa</label>
+          <input required name="description" value="${esc(t.description || '')}" placeholder="Ex.: Mercado, Salário, Pix enviado, Dinheiro vivo...">
+        </div>
+        <div class="field">
+          <label>Valor líquido / movimentado (R$)</label>
+          <input required type="number" step=".01" min="0.01" name="amount" value="${t.amount != null ? Math.abs(t.amount) : ''}" placeholder="0,00">
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select name="category">${categoryOptions(t.category || (isInc ? 'Salário / Renda' : 'Não identificado'))}</select>
+        </div>
+        <div class="field">
+          <label>Conta / Cartão</label>
+          <input name="account" value="${esc(t.account || '')}" placeholder="Ex.: Nubank, Itaú, Carteira">
+        </div>
+        <div class="field">
+          <label>Meio / Origem</label>
+          <select name="source">
+            <option value="Pix" ${t.source === 'Pix' ? 'selected' : ''}>Pix</option>
+            <option value="Dinheiro vivo" ${t.source === 'Dinheiro vivo' ? 'selected' : ''}>Dinheiro vivo</option>
+            <option value="Cartão de crédito" ${t.source === 'Cartão de crédito' ? 'selected' : ''}>Cartão de crédito</option>
+            <option value="Débito / Conta" ${t.source === 'Débito / Conta' ? 'selected' : ''}>Débito / Conta</option>
+            <option value="Holerite / Salário" ${t.source === 'Holerite / Salário' ? 'selected' : ''}>Holerite / Salário</option>
+            <option value="Manual" ${(!t.source || t.source === 'Manual') ? 'selected' : ''}>Manual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Receita bruta (se holerite/salário)</label>
+          <input type="number" step=".01" min="0" name="gross" value="${t.gross ?? ''}" placeholder="Valor antes dos descontos">
+        </div>
+        <div class="field">
+          <label>Descontos (INSS, IR, etc.)</label>
+          <input type="number" step=".01" min="0" name="discount" value="${t.discount ?? ''}" placeholder="Total de descontos">
+        </div>
+        <div class="field full">
+          <label>Observações (Ex.: 13º, Bônus, Parcela)</label>
+          <input name="notes" value="${esc(t.notes || '')}" placeholder="Opcional">
+        </div>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn primary" type="submit">Salvar lançamento</button>
+        ${t.id ? '<button type="button" class="btn danger" id="deleteTx">Excluir</button>' : ''}
+      </div>
+    </form>
+  `);
+
+  $('txForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const type = f.get('type');
+    const v = Number(f.get('amount'));
+    let chosenCat = f.get('category');
+    const desc = f.get('description').trim();
+
+    if (!t.id && chosenCat === 'Não identificado' && type === 'expense') {
+      chosenCat = categoryFor(desc);
+    }
+
+    const obj = normTx({
+      ...t,
+      date: f.get('date'),
+      description: desc,
+      amount: type === 'expense' ? -Math.abs(v) : Math.abs(v),
+      type,
+      category: chosenCat,
+      account: f.get('account').trim(),
+      source: f.get('source'),
+      gross: f.get('gross') === '' ? null : Number(f.get('gross')),
+      discount: f.get('discount') === '' ? null : Number(f.get('discount')),
+      notes: f.get('notes').trim()
+    });
+
+    if (t.id && t.category === 'Não identificado' && chosenCat !== 'Não identificado') {
+      learnRuleFromDescription(desc, chosenCat);
+    }
+
+    const i = data.transactions.findIndex(x => x.id === obj.id);
+    if (i >= 0) data.transactions[i] = obj;
+    else data.transactions.push(obj);
+
+    closeModal();
+    renderAll();
+    await pushToCloud();
+    showToast('Lançamento salvo e sincronizado!');
+  };
+
+  if (t.id) {
+    $('deleteTx').onclick = () => {
+      confirmModal('Excluir lançamento', 'Deseja realmente excluir esta movimentação?', async () => {
+        data.transactions = data.transactions.filter(x => x.id !== t.id);
+        renderAll();
+        await pushToCloud();
+        showToast('Lançamento excluído.');
+      });
+    };
+  }
+}
+
+// =========================================================================
+// 8. GRÁFICOS EM CANVAS NATIVO (LEVE E RÁPIDO NO SAFARI)
+// =========================================================================
+function drawDonut(canvas, values, labels) {
+  if (!canvas) return;
+  const c = canvas.getContext('2d');
+  const w = canvas.clientWidth || 300;
+  const h = canvas.clientHeight || 220;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  c.scale(dpr, dpr);
+
+  const total = values.reduce((a, b) => a + b, 0);
+  const colors = ['#2b9c91', '#547fc4', '#8872c7', '#e5a24b', '#d96d75', '#6e9dba', '#a8b66a', '#b58a73', '#8290a8'];
+
+  if (!total) {
+    c.fillStyle = '#8b98aa';
+    c.font = '13px -apple-system, sans-serif';
+    c.textAlign = 'center';
+    c.fillText('Sem despesas neste mês', w / 2, h / 2);
+    $('categoryLegend').innerHTML = '';
+    return;
+  }
+
+  let start = -Math.PI / 2;
+  const r = Math.min(w * 0.31, h * 0.41);
+  const cx = w / 2;
+  const cy = h / 2;
+
+  values.forEach((v, i) => {
+    const a = (v / total) * Math.PI * 2;
+    c.beginPath();
+    c.arc(cx, cy, r, start, start + a);
+    c.strokeStyle = colors[i % colors.length];
+    c.lineWidth = 24;
+    c.stroke();
+    start += a;
+  });
+
+  c.fillStyle = '#172b4d';
+  c.font = 'bold 16px -apple-system, sans-serif';
+  c.textAlign = 'center';
+  c.fillText(money(total), cx, cy + 4);
+  c.fillStyle = '#738096';
+  c.font = '11px -apple-system, sans-serif';
+  c.fillText('despesas', cx, cy + 21);
+
+  $('categoryLegend').innerHTML = labels
+    .map((l, i) => `<span><i style="background:${colors[i % colors.length]}"></i>${esc(l)}</span>`)
+    .join('');
+}
+
+function drawTrend(canvas) {
+  if (!canvas) return;
+  const c = canvas.getContext('2d');
+  const w = canvas.clientWidth || 300;
+  const h = canvas.clientHeight || 220;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  c.scale(dpr, dpr);
+
+  const ms = Array.from({ length: 6 }, (_, i) => monthAdd(selectedMonth, i - 5));
+  const inc = ms.map(m => incomes(monthTx(m)));
+  const out = ms.map(m => expenses(monthTx(m)));
+  const max = Math.max(1, ...inc, ...out);
+  const base = h - 28;
+  const top = 16;
+  const step = (w - 30) / 6;
+
+  c.font = '11px -apple-system, sans-serif';
+  ms.forEach((m, i) => {
+    const x = 15 + i * step + step / 2;
+    const bw = Math.min(13, step * 0.26);
+    const hInc = (inc[i] / max) * (base - top);
+    const hOut = (out[i] / max) * (base - top);
+
+    c.fillStyle = '#2b9c91';
+    c.fillRect(x - bw - 2, base - hInc, bw, hInc);
+    c.fillStyle = '#e5a24b';
+    c.fillRect(x + 2, base - hOut, bw, hOut);
+
+    c.fillStyle = '#77859a';
+    c.textAlign = 'center';
+    c.fillText(m.slice(5) + '/' + m.slice(2, 4), x, h - 8);
+  });
+}
+
+// =========================================================================
+// 9. RENDERIZAÇÃO DAS SEÇÕES
+// =========================================================================
+function updateUnidentifiedIndicators() {
+  const unidCount = data.transactions.filter(t => t.category === 'Não identificado').length;
+  const badge = $('unidBadge');
+  const alertBox = $('unidAlert');
+
+  if (unidCount > 0) {
+    badge.textContent = unidCount;
+    badge.classList.remove('hidden');
+    $('unidAlertCount').textContent = unidCount;
+    alertBox.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+    alertBox.classList.add('hidden');
+  }
+}
+
+function renderDashboard() {
+  syncMonthSelectors();
+  updateUnidentifiedIndicators();
+
+  const ts = monthTx(selectedMonth);
+  const inc = incomes(ts);
+  const out = expenses(ts);
+  const gross = sum(ts.filter(t => t.type === 'income'), t => t.gross == null ? Math.abs(t.amount) : t.gross);
+  const totalDisc = sum(ts.filter(t => t.type === 'income'), t => t.discount || 0);
+
+  $('kIncome').textContent = money(inc);
+  $('kExpense').textContent = money(out);
+  $('kBalance').textContent = money(inc - out);
+  $('kBalance').className = 'statvalue ' + (inc - out < 0 ? 'negative' : 'positive');
+  $('kGross').textContent = money(gross);
+  $('kDiscountNote').textContent = totalDisc > 0 ? `Descontos: ${money(totalDisc)}` : 'Antes dos descontos informados';
+
+  const cats = {};
+  ts.filter(t => t.type === 'expense').forEach(t => {
+    const k = t.category || 'Não identificado';
+    cats[k] = (cats[k] || 0) + Math.abs(t.amount);
+  });
+  const sorted = Object.entries(cats).sort((a, b) => b[1] - a[1]);
+  drawDonut($('categoryChart'), sorted.map(x => x[1]), sorted.map(x => x[0]));
+  drawTrend($('trendChart'));
+
+  // Reincidência de gastos
+  const groups = {};
+  data.transactions.filter(t => t.type === 'expense').forEach(t => {
+    const key = (t.description || '').replace(/\b\d{1,2}\/\d{1,2}\b/g, '').trim().toLowerCase();
+    if (!key) return;
+    if (!groups[key]) groups[key] = { name: t.description.replace(/\b\d{1,2}\/\d{1,2}\b/g, '').trim(), n: 0, total: 0, months: new Set() };
+    groups[key].n++;
+    groups[key].total += Math.abs(t.amount);
+    groups[key].months.add(monthOf(t.date));
+  });
+  const recurring = Object.values(groups)
+    .filter(x => x.n >= 2)
+    .sort((a, b) => b.months.size - a.months.size || b.n - a.n)
+    .slice(0, 6);
+
+  $('recurrence').innerHTML = recurring.length
+    ? recurring.map(x => `
+        <div class="barrow">
+          <span title="${esc(x.name)}">${esc(x.name.slice(0, 18))}</span>
+          <div class="barbg"><div class="barfill" style="width:${Math.min(100, (x.months.size / 6) * 100)}%"></div></div>
+          <b>${x.months.size > 1 ? x.months.size + ' meses' : x.n + 'x'}</b>
+        </div>
+      `).join('')
+    : '<div class="empty">Importe mais meses ou registre lançamentos recorrentes para visualizar os padrões aqui.</div>';
+
+  // Últimos lançamentos
+  const recent = [...ts].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  $('recent').innerHTML = recent.length
+    ? `<div class="tablewrap"><table><thead><tr><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody>
+        ${recent.map(t => `
+          <tr>
+            <td>${esc(t.description)}</td>
+            <td><span class="tag ${t.category === 'Não identificado' ? 'warn' : ''}">${esc(t.category)}</span></td>
+            <td class="amount ${t.type === 'income' ? 'positive' : 'negative'}">${money(Math.abs(t.amount))}</td>
+          </tr>
+        `).join('')}
+       </tbody></table></div>`
+    : '<div class="empty">Adicione seu primeiro lançamento ou importe um extrato.</div>';
+}
+
+function renderTransactions() {
+  const q = ($('txSearch').value || '').toLowerCase();
+  const type = $('txType').value;
+  const cat = $('txCategory').value;
+  const m = $('txMonth').value;
+
+  const list = [...data.transactions]
+    .filter(t => (!q || `${t.description} ${t.account} ${t.source}`.toLowerCase().includes(q)) && (!type || t.type === type) && (!cat || t.category === cat) && (!m || monthOf(t.date) === m))
+    .sort((a, b) => b.date.localeCompare(a.date));
+
+  $('txTable').innerHTML = list.length
+    ? `<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria (toque para mudar)</th><th>Conta / Meio</th><th>Valor</th><th></th></tr></thead><tbody>
+        ${list.map(t => `
+          <tr>
+            <td>${fmtDate(t.date)}</td>
+            <td><b>${esc(t.description)}</b>${t.notes ? `<br><span class="small muted">${esc(t.notes)}</span>` : ''}</td>
+            <td>
+              <select class="quickCatSel" data-id="${t.id}" style="padding:5px 8px;border-radius:12px;border:1px solid ${t.category === 'Não identificado' ? '#e5a24b' : '#dfe6ef'};background:${t.category === 'Não identificado' ? '#fff5e7' : '#eef3f9'};color:${t.category === 'Não identificado' ? '#a96c1d' : '#263449'};font-size:12px;font-weight:600">
+                ${categoryOptions(t.category)}
+              </select>
+            </td>
+            <td>${esc(t.account || t.source || '—')}</td>
+            <td class="amount ${t.type === 'income' ? 'positive' : 'negative'}">${t.type === 'income' ? '+' : '-'} ${money(Math.abs(t.amount))}</td>
+            <td><button class="btn soft editTx" data-id="${t.id}">Editar</button></td>
+          </tr>
+        `).join('')}
+       </tbody></table>`
+    : '<div class="empty">Nenhum lançamento encontrado.</div>';
+
+  // Categorização rápida inline com aprendizado automático
+  $('txTable').querySelectorAll('.quickCatSel').forEach(sel => {
+    sel.onchange = async () => {
+      const tx = data.transactions.find(x => x.id === sel.dataset.id);
+      if (!tx) return;
+      const newCat = sel.value;
+      tx.category = newCat;
+      if (newCat !== 'Não identificado') {
+        learnRuleFromDescription(tx.description, newCat);
+      }
+      renderAll();
+      await pushToCloud();
+      showToast(`Categoria "${newCat}" salva e memorizada!`);
+    };
+  });
+
+  $('txTable').querySelectorAll('.editTx').forEach(b => {
+    b.onclick = () => transactionForm(data.transactions.find(t => t.id === b.dataset.id));
+  });
+}
+['txSearch', 'txType', 'txCategory', 'txMonth'].forEach(id => $(id).addEventListener('input', renderTransactions));
+
+function renderFilters() {
+  const cats = [...new Set(data.categories)];
+  const curCat = $('txCategory').value;
+  $('txCategory').innerHTML = '<option value="">Todas as categorias</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  $('txCategory').value = curCat;
+
+  const ms = [...new Set(data.transactions.map(t => monthOf(t.date)))].sort().reverse();
+  const curM = $('txMonth').value;
+  $('txMonth').innerHTML = '<option value="">Todos os meses</option>' + ms.map(m => `<option value="${m}">${m}</option>`).join('');
+  $('txMonth').value = curM;
+}
+
+// =========================================================================
+// 10. IMPORTAÇÃO DE ARQUIVOS (CSV / OFX / TXT) SEM ARMAZENAR O ARQUIVO
+// =========================================================================
+function renderRules() {
+  const examples = [
+    ['Uber, 99, Postos', 'Transporte'],
+    ['iFood, Restaurantes, Padarias', 'Alimentação'],
+    ['Supermercados, Atacadão', 'Mercado'],
+    ['Farmácias, Clínicas', 'Saúde'],
+    ['Netflix, Spotify, Prime', 'Assinaturas'],
+    ['Luz, Água, Internet, Aluguel', 'Contas / Moradia']
+  ];
+  $('rulesPreview').innerHTML = '<div class="small muted">Exemplos de reconhecimento automático:</div>' +
+    examples.map(x => `<p style="margin:8px 0"><span class="tag">${x[0]}</span> → <b>${x[1]}</b></p>`).join('');
+}
+
+function parseCSV(text) {
+  const first = text.split(/\r?\n/)[0] || '';
+  const sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : ',';
+  const rows = [];
+  let row = [], cell = '', quote = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"' && quote && text[i + 1] === '"') { cell += '"'; i++; }
+    else if (ch === '"') quote = !quote;
+    else if (ch === sep && !quote) { row.push(cell); cell = ''; }
+    else if ((ch === '\n' || ch === '\r') && !quote) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      if (row.some(x => x.trim())) rows.push(row);
+      row = []; cell = '';
+    } else cell += ch;
+  }
+  row.push(cell);
+  if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+
+function parseDate(s) {
+  s = String(s || '').trim();
+  let m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  return '';
+}
+
+function parseMoney(s) {
+  s = String(s || '').trim().replace(/[R$\s]/g, '');
+  if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (s.includes(',')) s = s.replace(',', '.');
+  return Number(s.replace(/[^\d.-]/g, ''));
+}
+
+function autoRegisterInstallmentsFromImported(importedTxs) {
+  let plansCreated = 0;
+  importedTxs.forEach(t => {
+    if (t.type !== 'expense') return;
+    const inst = detectInstallmentInfo(t.description);
+    if (inst && inst.current < inst.total) {
+      const cleanName = t.description.replace(/\b\d{1,2}\s*\/\s*\d{1,2}\b/g, '').trim();
+      const exists = data.installments.some(p => p.name.toLowerCase() === cleanName.toLowerCase());
+      if (!exists) {
+        const remaining = inst.total - inst.current;
+        const nextM = monthAdd(monthOf(t.date), 1);
+        data.installments.push({
+          id: uid(),
+          name: cleanName,
+          value: Math.abs(t.amount),
+          total: inst.total,
+          current: inst.current,
+          nextMonth: nextM,
+          remaining,
+          endMonth: monthAdd(nextM, Math.max(0, remaining - 1))
+        });
+        plansCreated++;
+      }
+    }
+  });
+  return plansCreated;
+}
+
+function importCSVRows(rows) {
+  const headers = rows[0].map(x => x.trim());
+  const lower = headers.map(x => x.toLowerCase());
+  const find = arr => lower.findIndex(h => arr.some(a => h.includes(a)));
+  const di = Math.max(0, find(['data', 'date']));
+  const de = Math.max(0, find(['descr', 'hist', 'lançamento', 'estabelecimento', 'memo', 'title']));
+  const am = Math.max(0, find(['valor', 'amount', 'montante']));
+  pendingCSV = { rows, headers, di, de, am };
+  showCSVMapping();
+}
+
+function showCSVMapping() {
+  const p = pendingCSV;
+  const opts = sel => p.headers.map((h, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(h || 'Coluna ' + (i + 1))}</option>`).join('');
+
+  $('importArea').innerHTML = `
+    <h3>Conferir colunas do arquivo</h3>
+    <div class="field"><label>Coluna de Data</label><select id="mapDate">${opts(p.di)}</select></div>
+    <div class="field"><label>Coluna de Descrição / Razão Social</label><select id="mapDesc">${opts(p.de)}</select></div>
+    <div class="field"><label>Coluna de Valor</label><select id="mapAmount">${opts(p.am)}</select></div>
+    <div class="field">
+      <label>Tipo de arquivo</label>
+      <select id="mapSign">
+        <option value="signed">Extrato bancário (negativos = despesas, positivos = receitas)</option>
+        <option value="allExpense">Fatura de cartão (valores positivos são despesas)</option>
+      </select>
+    </div>
+    <div class="field"><label>Conta / Cartão (opcional)</label><input id="mapAccount" placeholder="Ex.: Cartão Nubank, Conta Itaú"></div>
+    <button class="btn primary" id="doImport">Processar e importar</button>
+    <p class="small muted">${p.rows.length - 1} linhas detectadas.</p>
+  `;
+
+  $('doImport').onclick = async () => {
+    const d = +$('mapDate').value;
+    const desc = +$('mapDesc').value;
+    const a = +$('mapAmount').value;
+    const sign = $('mapSign').value;
+    const account = $('mapAccount').value.trim();
+    let added = 0, dupes = 0;
+    const newlyAdded = [];
+
+    for (const row of p.rows.slice(1)) {
+      const date = parseDate(row[d]);
+      const description = (row[desc] || '').trim();
+      const amount = parseMoney(row[a]);
+      if (!date || !description || !Number.isFinite(amount) || amount === 0) continue;
+
+      const type = sign === 'allExpense' ? (amount < 0 ? 'income' : 'expense') : (amount < 0 ? 'expense' : 'income');
+      const val = Math.abs(amount);
+      const t = normTx({
+        date,
+        description,
+        amount: type === 'expense' ? -val : val,
+        type,
+        category: type === 'income' ? 'Salário / Renda' : categoryFor(description),
+        account,
+        source: sign === 'allExpense' ? 'Fatura Cartão' : 'Extrato CSV'
+      });
+
+      const dup = data.transactions.some(x => x.date === t.date && x.description.toLowerCase() === t.description.toLowerCase() && Math.abs(x.amount) === Math.abs(t.amount));
+      if (dup) { dupes++; continue; }
+
+      data.transactions.push(t);
+      newlyAdded.push(t);
+      added++;
+    }
+
+    const plans = autoRegisterInstallmentsFromImported(newlyAdded);
+    pendingCSV = null;
+    $('importArea').innerHTML = `<div class="notice">✅ Importação concluída: <b>${added}</b> lançamentos adicionados (${dupes} duplicados ignorados). ${plans > 0 ? `<b>${plans}</b> parcelamento(s) enviado(s) para Projeções!` : ''} O arquivo original não foi armazenado.</div>`;
+    renderAll();
+    await pushToCloud();
+    showToast(`${added} lançamentos importados!`);
+  };
+}
+
+function parseOFX(txt) {
+  const blocks = txt.match(/<STMTTRN>[\s\S]*?(?=<STMTTRN>|<\/BANKTRANLIST>|<\/CCSTMTRS>|$)/gi) || [];
+  const out = [];
+  for (const b of blocks) {
+    const get = tag => (b.match(new RegExp('<' + tag + '>([^\\r\\n<]+)', 'i')) || [])[1] || '';
+    const dt = get('DTPOSTED').slice(0, 8);
+    const date = dt.length === 8 ? `${dt.slice(0, 4)}-${dt.slice(4, 6)}-${dt.slice(6, 8)}` : '';
+    const amount = Number(get('TRNAMT').replace(',', '.'));
+    const description = (get('MEMO') || get('NAME') || get('FITID')).trim();
+    if (date && description && Number.isFinite(amount) && amount !== 0) {
+      out.push({ date, description, amount, type: amount < 0 ? 'expense' : 'income' });
+    }
+  }
+  return out;
+}
+
+$('fileInput').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const txt = await f.text();
+  const ext = f.name.split('.').pop().toLowerCase();
+
+  if (['ofx', 'qfx'].includes(ext)) {
+    const arr = parseOFX(txt);
+    let added = 0, dupes = 0;
+    const newlyAdded = [];
+    for (const x of arr) {
+      const t = normTx({
+        ...x,
+        category: x.type === 'income' ? 'Salário / Renda' : categoryFor(x.description),
+        source: 'Extrato OFX'
+      });
+      if (data.transactions.some(y => y.date === t.date && y.description.toLowerCase() === t.description.toLowerCase() && Math.abs(y.amount) === Math.abs(t.amount))) {
+        dupes++; continue;
+      }
+      data.transactions.push(t);
+      newlyAdded.push(t);
+      added++;
+    }
+    const plans = autoRegisterInstallmentsFromImported(newlyAdded);
+    $('importArea').innerHTML = `<div class="notice">✅ OFX processado na memória: <b>${added}</b> lançamentos adicionados (${dupes} duplicados ignorados). ${plans > 0 ? `<b>${plans}</b> parcelamento(s) detectado(s)!` : ''}</div>`;
+    renderAll();
+    await pushToCloud();
+    showToast(`${added} lançamentos OFX importados!`);
+  } else {
+    const rows = parseCSV(txt);
+    if (rows.length < 2) {
+      $('importArea').innerHTML = '<div class="notice warn">Não encontrei linhas válidas no arquivo. Verifique se é um CSV ou TXT separado por vírgula ou ponto-e-vírgula.</div>';
+    } else {
+      importCSVRows(rows);
+    }
+  }
+  e.target.value = '';
+};
+
+// =========================================================================
+// 11. PROJEÇÕES, RECEITAS E INVESTIMENTOS
+// =========================================================================
+function renderForecast() {
+  const now = selectedMonth;
+  const next = monthAdd(now, 1);
+  const plans = data.installments.filter(x => x.remaining > 0);
+  const nextAmt = sum(plans.filter(x => next >= x.nextMonth && next <= x.endMonth), x => x.value);
+  const future = sum(plans, x => x.value * x.remaining);
+
+  $('nextInstallments').textContent = money(nextAmt);
+  $('futureTotal').textContent = money(future);
+  $('activePlans').textContent = plans.length;
+
+  // Usa receita líquida média ou do mês atual como base para previsão de saldo
+  const curInc = incomes(monthTx(now));
+  const nextInc = incomes(monthTx(next)) || curInc;
+  const nextExp = expenses(monthTx(next));
+  $('nextBalance').textContent = money(nextInc - nextExp - nextAmt);
+
+  const months = Array.from({ length: 12 }, (_, i) => monthAdd(now, i + 1));
+  const vals = months.map(m => sum(plans.filter(p => m >= p.nextMonth && m <= p.endMonth), p => p.value));
+  const max = Math.max(1, ...vals);
+
+  $('forecastBars').innerHTML = months.map((m, i) => `
+    <div class="barrow">
+      <span>${m.slice(5)}/${m.slice(0, 4)}</span>
+      <div class="barbg"><div class="barfill" style="width:${(vals[i] / max) * 100}%"></div></div>
+      <b>${money(vals[i])}</b>
+    </div>
+  `).join('');
+
+  $('installmentTable').innerHTML = plans.length
+    ? `<table><thead><tr><th>Descrição</th><th>Parcela</th><th>Status</th><th>Próxima</th><th>Restantes</th><th></th></tr></thead><tbody>
+        ${plans.map(p => `
+          <tr>
+            <td><b>${esc(p.name)}</b></td>
+            <td>${money(p.value)}</td>
+            <td>${p.current}/${p.total}</td>
+            <td>${p.nextMonth}</td>
+            <td>${p.remaining}x (${money(p.remaining * p.value)})</td>
+            <td><button class="btn danger delPlan" data-id="${p.id}">Excluir</button></td>
+          </tr>
+        `).join('')}
+       </tbody></table>`
+    : '<div class="empty">Nenhum parcelamento ativo. Importe sua fatura ou cadastre manualmente acima.</div>';
+
+  $('installmentTable').querySelectorAll('.delPlan').forEach(b => {
+    b.onclick = async () => {
+      data.installments = data.installments.filter(p => p.id !== b.dataset.id);
+      renderForecast();
+      await pushToCloud();
+      showToast('Parcelamento removido.');
+    };
+  });
+}
+
+function installmentForm() {
+  showModal('Cadastrar parcelamento', `
+    <form id="planForm">
+      <div class="field"><label>Descrição da compra</label><input required name="name" placeholder="Ex.: Geladeira, Passagem Aérea"></div>
+      <div class="formgrid">
+        <div class="field"><label>Valor de cada parcela (R$)</label><input required name="value" type="number" min=".01" step=".01"></div>
+        <div class="field"><label>Total de parcelas</label><input required name="total" type="number" min="2" max="120"></div>
+        <div class="field"><label>Parcela já paga (atual)</label><input required name="current" type="number" min="1" value="1"></div>
+        <div class="field"><label>Mês da próxima parcela</label><input required name="nextMonth" type="month" value="${monthAdd(selectedMonth, 1)}"></div>
+      </div>
+      <button class="btn primary" type="submit">Salvar parcelamento</button>
+    </form>
+  `);
+  $('planForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const total = +f.get('total');
+    const current = +f.get('current');
+    const next = f.get('nextMonth');
+    const rem = Math.max(0, total - current);
+    data.installments.push({
+      id: uid(),
+      name: f.get('name').trim(),
+      value: +f.get('value'),
+      total,
+      current,
+      nextMonth: next,
+      remaining: rem,
+      endMonth: monthAdd(next, Math.max(0, rem - 1))
+    });
+    closeModal();
+    renderForecast();
+    await pushToCloud();
+    showToast('Parcelamento cadastrado!');
+  };
+}
+
+function renderIncome() {
+  const ts = monthTx(selectedMonth).filter(t => t.type === 'income');
+  const net = incomes(ts);
+  const gross = sum(ts, t => t.gross == null ? Math.abs(t.amount) : t.gross);
+  const disc = sum(ts, t => t.discount || 0);
+
+  $('incomeSummary').innerHTML = ts.length
+    ? `
+      <div class="barrow"><span>Receita Bruta</span><div></div><b>${money(gross)}</b></div>
+      <div class="barrow"><span>Descontos</span><div></div><b class="negative">- ${money(disc)}</b></div>
+      <div class="barrow"><span>Receita Líquida</span><div></div><b class="positive">${money(net)}</b></div>
+    `
+    : '<div class="empty">Nenhuma receita registrada neste mês.</div>';
+
+  const types = {};
+  ts.forEach(t => {
+    const k = t.source || t.category || 'Outros';
+    types[k] = (types[k] || 0) + Math.abs(t.amount);
+  });
+
+  $('incomeTypes').innerHTML = Object.keys(types).length
+    ? Object.entries(types).map(([k, v]) => `
+        <div class="barrow">
+          <span>${esc(k)}</span>
+          <div class="barbg"><div class="barfill" style="width:${(v / Math.max(...Object.values(types))) * 100}%"></div></div>
+          <b>${money(v)}</b>
+        </div>
+      `).join('')
+    : '<div class="empty">Sem entradas neste mês.</div>';
+
+  const allInc = [...data.transactions].filter(t => t.type === 'income').sort((a, b) => b.date.localeCompare(a.date));
+  $('incomeTable').innerHTML = allInc.length
+    ? `<table><thead><tr><th>Data</th><th>Descrição</th><th>Origem</th><th>Bruta</th><th>Descontos</th><th>Líquida</th><th></th></tr></thead><tbody>
+        ${allInc.map(t => `
+          <tr>
+            <td>${fmtDate(t.date)}</td>
+            <td><b>${esc(t.description)}</b></td>
+            <td><span class="tag ok">${esc(t.source || t.category)}</span></td>
+            <td>${money(t.gross ?? Math.abs(t.amount))}</td>
+            <td class="negative">${money(t.discount || 0)}</td>
+            <td class="amount positive">${money(Math.abs(t.amount))}</td>
+            <td><button class="btn soft editInc" data-id="${t.id}">Editar</button></td>
+          </tr>
+        `).join('')}
+       </tbody></table>`
+    : '<div class="empty">Nenhuma receita cadastrada.</div>';
+
+  $('incomeTable').querySelectorAll('.editInc').forEach(b => {
+    b.onclick = () => transactionForm(data.transactions.find(t => t.id === b.dataset.id));
+  });
+}
+
+function renderInvestments() {
+  $('investmentTotal').textContent = money(sum(data.investments, x => x.balance));
+  $('investmentCount').textContent = data.investments.length;
+
+  $('investmentTable').innerHTML = data.investments.length
+    ? `<table><thead><tr><th>Instituição</th><th>Produto / Tipo</th><th>Referência</th><th>Saldo informado</th><th></th></tr></thead><tbody>
+        ${data.investments.map(x => `
+          <tr>
+            <td><b>${esc(x.institution)}</b></td>
+            <td>${esc(x.product)}</td>
+            <td>${fmtDate(x.date)}</td>
+            <td class="amount positive">${money(x.balance)}</td>
+            <td><button class="btn danger delInv" data-id="${x.id}">Excluir</button></td>
+          </tr>
+        `).join('')}
+       </tbody></table>`
+    : '<div class="empty">Nenhum investimento informado ainda.</div>';
+
+  $('investmentTable').querySelectorAll('.delInv').forEach(b => {
+    b.onclick = async () => {
+      data.investments = data.investments.filter(x => x.id !== b.dataset.id);
+      renderInvestments();
+      await pushToCloud();
+      showToast('Investimento removido.');
+    };
+  });
+}
+
+function investmentForm() {
+  showModal('Registrar investimento', `
+    <form id="invForm">
+      <div class="field"><label>Instituição / Corretora</label><input required name="institution" placeholder="Ex.: Nubank, XP, Itaú, Tesouro Direto"></div>
+      <div class="field"><label>Produto / Aplicação</label><input required name="product" placeholder="Ex.: CDB 100% CDI, Tesouro Selic, FIIs"></div>
+      <div class="formgrid">
+        <div class="field"><label>Saldo atual (R$)</label><input required name="balance" type="number" min="0" step=".01"></div>
+        <div class="field"><label>Data de referência</label><input required name="date" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+      </div>
+      <button class="btn primary" type="submit">Salvar investimento</button>
+    </form>
+  `);
+  $('invForm').onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    data.investments.push({
+      id: uid(),
+      institution: f.get('institution').trim(),
+      product: f.get('product').trim(),
+      balance: +f.get('balance'),
+      date: f.get('date')
+    });
+    closeModal();
+    renderInvestments();
+    await pushToCloud();
+    showToast('Investimento registrado!');
+  };
+}
+
+// =========================================================================
+// 12. CONFIGURAÇÕES, BACKUP ONEDRIVE E REGRAS APRENDIDAS
+// =========================================================================
+function renderSettings() {
+  $('workspaceCodeInput').value = workspaceId;
+  $('categoryList').innerHTML = data.categories.map(c => `<span class="pill">${esc(c)}</span>`).join('');
+  $('learnedRulesList').innerHTML = data.rules.length
+    ? data.rules.map((r, idx) => `
+        <span class="pill">
+          <b>${esc(r.keyword)}</b> → ${esc(r.category)}
+          <button type="button" class="delRule" data-idx="${idx}" style="background:none;color:#b84e58;font-weight:800;padding:0 2px">✕</button>
+        </span>
+      `).join('')
+    : '<span class="small muted">Nenhuma regra personalizada memorizada ainda.</span>';
+
+  $('learnedRulesList').querySelectorAll('.delRule').forEach(btn => {
+    btn.onclick = async () => {
+      data.rules.splice(+btn.dataset.idx, 1);
+      renderSettings();
+      await pushToCloud();
+    };
+  });
+}
+
+$('saveWorkspaceBtn').onclick = async () => {
+  const clean = $('workspaceCodeInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase();
+  if (!clean) {
+    showToast('Digite um código válido para o espaço compartilhado.');
+    return;
+  }
+  workspaceId = clean;
+  try { localStorage.setItem('mf_workspace', workspaceId); } catch (e) {}
+  window.location.hash = 'sala=' + workspaceId;
+  await loadLocalState();
+  renderAll();
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'meu-financeiro-app';
+  subscribeWorkspace(appId, workspaceId);
+  showToast(`Conectado ao espaço "${workspaceId}"!`);
+};
+
+function backup() {
+  const payload = {
+    app: 'Meu Financeiro',
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    workspaceId,
+    transactions: data.transactions,
+    installments: data.installments,
+    investments: data.investments,
+    categories: data.categories,
+    rules: data.rules
+  };
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `backup-meu-financeiro-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Backup JSON gerado! Salve na sua pasta do OneDrive.');
+}
+$('backupBtn').onclick = backup;
+$('backupTop').onclick = backup;
+
+$('restoreFile').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const p = JSON.parse(await f.text());
+    if (!p || !Array.isArray(p.transactions)) throw Error('Arquivo inválido');
+    confirmModal('Restaurar backup', 'Deseja substituir os dados atuais pelos dados deste arquivo de backup?', async () => {
+      data.transactions = p.transactions || [];
+      data.installments = p.installments || [];
+      data.investments = p.investments || [];
+      data.categories = p.categories || [...DEFAULT_CATEGORIES];
+      data.rules = p.rules || [];
+      renderAll();
+      await pushToCloud();
+      $('backupStatus').textContent = 'Backup restaurado e sincronizado com sucesso.';
+      showToast('Backup restaurado!');
+    });
+  } catch (err) {
+    showToast('Não foi possível restaurar: ' + err.message);
+  }
+  e.target.value = '';
+};
+
+$('addCategory').onclick = async () => {
+  const v = $('newCategory').value.trim();
+  if (!v) return;
+  if (data.categories.some(x => x.toLowerCase() === v.toLowerCase())) {
+    showToast('Essa categoria já existe.');
+    return;
+  }
+  data.categories.push(v);
+  $('newCategory').value = '';
+  renderSettings();
+  renderFilters();
+  await pushToCloud();
+  showToast('Categoria adicionada!');
+};
+
+$('clearData').onclick = () => {
+  confirmModal('Apagar todos os dados', 'Tem certeza? Todos os lançamentos, parcelas e investimentos serão apagados. Faça um backup antes.', async () => {
+    data.transactions = [];
+    data.installments = [];
+    data.investments = [];
+    renderAll();
+    await pushToCloud();
+    showToast('Todos os dados foram apagados.');
+  });
+};
+
+// =========================================================================
+// 13. EVENTOS GLOBAIS E INICIALIZAÇÃO
+// =========================================================================
+function renderAll() {
+  renderDashboard();
+  renderFilters();
+  if (!$('page-transactions').classList.contains('hidden')) renderTransactions();
+  if (!$('page-forecast').classList.contains('hidden')) renderForecast();
+  if (!$('page-income').classList.contains('hidden')) renderIncome();
+  if (!$('page-investments').classList.contains('hidden')) renderInvestments();
+  if (!$('page-settings').classList.contains('hidden')) renderSettings();
+}
+
+$('quickAdd').onclick = () => transactionForm();
+$('addTransaction').onclick = () => transactionForm();
+$('addIncome').onclick = () => transactionForm({ type: 'income', category: 'Salário / Renda', source: 'Holerite / Salário' });
+$('addInstallment').onclick = installmentForm;
+$('addInvestment').onclick = investmentForm;
+$('goUnidentified').onclick = () => {
+  setPage('transactions');
+  $('txCategory').value = 'Não identificado';
+  renderTransactions();
+};
+
+function updateMonthFromSelects() {
+  selectedMonth = `${$('selYear').value}-${$('selMonth').value}`;
+  renderAll();
+}
+$('selMonth').onchange = updateMonthFromSelects;
+$('selYear').onchange = updateMonthFromSelects;
+$('prevMonth').onclick = () => { selectedMonth = monthAdd(selectedMonth, -1); renderAll(); };
+$('nextMonth').onclick = () => { selectedMonth = monthAdd(selectedMonth, 1); renderAll(); };
+
+window.addEventListener('resize', () => {
+  if (!$('page-dashboard').classList.contains('hidden')) renderDashboard();
+});
+
+// Inicialização imediata
+(async function init() {
+  syncMonthSelectors();
+  db = await openDB();
+  await loadLocalState();
+  renderAll();
+  await initCloudSync();
+})();
+</script>
+</body>
+</html>
